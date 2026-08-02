@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Habit Tracker</title>
+  <style>
+    :root {
+      --bg: #f4f7f6;
+      --card-bg: #ffffff;
+      --text: #2c3e50;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      padding: 40px 20px;
+      min-height: 100vh;
+    }
+
+    .tracker-card {
+      background: var(--card-bg);
+      width: 100%;
+      max-width: 480px;
+      padding: 28px;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+      height: fit-content;
+    }
+
+    header {
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .date {
+      color: var(--muted);
+      font-size: 0.875rem;
+      margin-top: 4px;
+    }
+
+    /* Progress Bar */
+    .progress-container {
+      margin-bottom: 24px;
+    }
+
+    .progress-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .progress-bar-bg {
+      background: var(--border);
+      height: 10px;
+      border-radius: 5px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      background: var(--accent);
+      height: 100%;
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    /* Form */
+    form {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 12px 16px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--accent);
+    }
+
+    button.add-btn {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 12px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    button.add-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    /* Habit List */
+    .habit-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .habit-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fafafa;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .habit-item.completed {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+    }
+
+    .habit-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .checkbox {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+
+    .habit-item.completed .checkbox {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .checkbox::after {
+      content: "✓";
+      color: white;
+      font-size: 12px;
+      display: none;
+    }
+
+    .habit-item.completed .checkbox::after {
+      display: block;
+    }
+
+    .habit-text {
+      font-size: 0.95rem;
+      user-select: none;
+    }
+
+    .habit-item.completed .habit-text {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .delete-btn {
+      background: none;
+      border: none;
+      color: #ef4444;
+      font-size: 1.1rem;
+      cursor: pointer;
+      opacity: 0.6;
+      transition: opacity 0.2s;
+      padding: 4px;
+    }
+
+    .delete-btn:hover {
+      opacity: 1;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding: 16px 0;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="tracker-card">
+    <header>
+      <h1>Daily Routine</h1>
+      <div class="date" id="currentDate"></div>
+    </header>
+
+    <!-- Progress Overview -->
+    <div class="progress-container">
+      <div class="progress-labels">
+        <span>Today's Progress</span>
+        <span id="progressText">0%</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progressBar"></div>
+      </div>
+    </div>
+
+    <!-- Input Form -->
+    <form id="habitForm">
+      <input type="text" id="habitInput" placeholder="Add a new habit..." required />
+      <button type="submit" class="add-btn">Add</button>
+    </form>
+
+    <!-- Habit List -->
+    <ul class="habit-list" id="habitList"></ul>
+  </div>
+
+  <script>
+    // State management
+    let habits = JSON.parse(localStorage.getItem('habits')) || [];
+
+    // DOM Elements
+    const currentDateEl = document.getElementById('currentDate');
+    const habitForm = document.getElementById('habitForm');
+    const habitInput = document.getElementById('habitInput');
+    const habitList = document.getElementById('habitList');
+    const progressBar = document.getElementById('progressBar');
+    const progressText = document.getElementById('progressText');
+
+    // Display formatted current date
+    const options = { weekday: 'long', month: 'short', day: 'numeric' };
+    currentDateEl.textContent = new Date().toLocaleDateString('en-US', options);
+
+    // Save to localStorage
+    function saveHabits() {
+      localStorage.setItem('habits', JSON.stringify(habits));
+    }
+
+    // Render list and update progress
+    function render() {
+      habitList.innerHTML = '';
+
+      if (habits.length === 0) {
+        habitList.innerHTML = '<li class="empty-state">No habits added yet. Start by adding one above!</li>';
+      } else {
+        habits.forEach((habit, index) => {
+          const li = document.createElement('li');
+          li.className = `habit-item ${habit.completed ? 'completed' : ''}`;
+          
+          li.innerHTML = `
+            <div class="habit-info" onclick="toggleHabit(${index})">
+              <div class="checkbox"></div>
+              <span class="habit-text">${escapeHtml(habit.text)}</span>
+            </div>
+            <button class="delete-btn" onclick="deleteHabit(${index})" title="Delete habit">&times;</button>
+          `;
+
+          habitList.appendChild(li);
+        });
+      }
+
+      updateProgress();
+    }
+
+    // Add new habit
+    habitForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = habitInput.value.trim();
+      if (text) {
+        habits.push({ text: text, completed: false });
+        saveHabits();
+        render();
+        habitInput.value = '';
+      }
+    });
+
+    // Toggle completion state
+    function toggleHabit(index) {
+      habits[index].completed = !habits[index].completed;
+      saveHabits();
+      render();
+    }
+
+    // Delete a habit
+    function deleteHabit(index) {
+      habits.splice(index, 1);
+      saveHabits();
+      render();
+    }
+
+    // Update progress bar
+    function updateProgress() {
+      if (habits.length === 0) {
+        progressBar.style.width = '0%';
+        progressText.textContent = '0%';
+        return;
+      }
+
+      const completedCount = habits.filter(h => h.completed).length;
+      const percentage = Math.round((completedCount / habits.length) * 100);
+
+      progressBar.style.width = `${percentage}%`;
+      progressText.textContent = `${percentage}%`;
+    }
+
+    // Sanitize input text to prevent XSS
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.innerText = text;
+      return div.innerHTML;
+    }
+
+    // Initial render
+    render();
+  </script>
+</body>
+</html>
